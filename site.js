@@ -12,6 +12,7 @@
   if (bar) {
     var onScroll = function () { bar.classList.toggle('show', window.scrollY > 520); };
     window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('pageshow', onScroll);
     onScroll();
   }
 
@@ -53,7 +54,12 @@
     var opener = e.target.closest('[data-open-quote]');
     if (opener) { e.preventDefault(); openQuote(opener.getAttribute('data-interest')); return; }
     if (e.target.closest('[data-close-quote]')) { closeQuote(); return; }
-    if (dlg && e.target === dlg) { closeQuote(); return; }
+    if (dlg && e.target === dlg) {
+      var bounds = dlg.getBoundingClientRect();
+      if (e.clientX < bounds.left || e.clientX > bounds.right ||
+          e.clientY < bounds.top || e.clientY > bounds.bottom) closeQuote();
+      return;
+    }
     if (nav && e.target.closest('#nav a')) closeMenu();
   });
 
@@ -64,7 +70,10 @@
     openQuote(interest);
     // keep any other parameters (campaign tags such as utm_source): only interest and #quote are removed
     var rest = location.search.replace(/^\?/, '').split('&').filter(function (p) { return p && !/^interest=/.test(p); }).join('&');
-    if (window.history && history.replaceState) history.replaceState(null, '', location.pathname + (rest ? '?' + rest : ''));
+    var hash = location.hash === '#quote' ? '' : location.hash;
+    if (window.history && history.replaceState) {
+      history.replaceState(history.state, '', location.pathname + (rest ? '?' + rest : '') + hash);
+    }
   }
 
   if (menuBtn && nav) {
@@ -78,7 +87,7 @@
     // Enter and Space open it from the keyboard (handled here so the key never toggles it twice)
     menuBtn.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggleMenu(); } });
     document.addEventListener('keydown', function (e) {
-      if (e.key !== 'Escape' || !(nav.classList.contains('open') || nav.contains(document.activeElement))) return;
+      if (e.key !== 'Escape' || !nav.classList.contains('open') || !menuBtn.getClientRects().length) return;
       closeMenu(); menuBtn.focus();
     });
     // Tab past the last link (or Shift+Tab before the first) closes the menu and goes back to its button
@@ -90,33 +99,50 @@
   }
 
   if (form) {
+    var submitButton = form.querySelector('button[type="submit"]');
     form.addEventListener('submit', function (e) {
       e.preventDefault();
-      var btn = form.querySelector('button[type="submit"]');
-      var label = btn.textContent;
-      btn.disabled = true;
-      btn.textContent = 'Sending\u2026';
+      if (submitButton.disabled) return;
+      var label = submitButton.textContent;
+      submitButton.disabled = true;
+      submitButton.textContent = 'Sending\u2026';
       msg.hidden = true;
       var data = {};
       new FormData(form).forEach(function (v, k) { data[k] = v; });
       data.subject = 'New quote request from ' + (data.property || 'the website');
       data.from_name = 'Hotel Excel Solutions website';
-      fetch('https://api.web3forms.com/submit', {
+      fetch(form.action, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
         body: JSON.stringify(data)
       })
-        .then(function (r) { return r.json(); })
+        .then(function (response) {
+          if (!response.ok) throw new Error('Request failed');
+          return response.json();
+        })
         .then(function (j) {
-          if (j && j.success) { form.hidden = true; sent.hidden = false; form.reset(); }
-          else throw new Error('not sent');
+          if (!j || j.success !== true) throw new Error('Request failed');
+          form.hidden = true;
+          sent.hidden = false;
+          form.reset();
+          if (dlg.open) {
+            var heading = sent.querySelector('h2');
+            heading.tabIndex = -1;
+            heading.focus();
+          }
         })
         .catch(function () {
           msg.hidden = false;
           msg.className = 'form-msg bad';
           msg.textContent = 'Sorry, that did not go through. Please try again in a moment.';
         })
-        .then(function () { btn.disabled = false; btn.textContent = label; });
+        .finally(function () {
+          submitButton.disabled = false;
+          submitButton.textContent = label;
+          if (!msg.hidden && dlg.open && !dlg.contains(document.activeElement)) {
+            submitButton.focus();
+          }
+        });
     });
   }
 })();
