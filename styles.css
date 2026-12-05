@@ -335,6 +335,8 @@ dialog.quote::backdrop { background: rgba(10, 32, 56, .62); backdrop-filter: blu
 .plan-price .amt { font-size: 2.3rem; font-weight: 800; color: var(--navy); letter-spacing: -.03em; line-height: 1.1; font-variant-numeric: tabular-nums; }
 .plan-price .per { color: var(--muted); font-size: .9rem; }
 .card .plan-sub { font-size: .88rem; margin: .35rem 0 0; }
+.card .plan-disc { font-size: .95rem; margin: .35rem 0 0; color: var(--navy); }
+.card .plan-disc b { color: var(--teal-d); }
 .card .plan-total { font-size: .92rem; font-weight: 700; color: var(--teal-d); margin: .35rem 0 0; min-height: 1.5em; }
 .plan-list { list-style: none; padding: 0; margin: 1rem 0 1.4rem; display: grid; gap: .55rem; font-size: .93rem; }
 .plan-list li { display: flex; gap: .55rem; align-items: flex-start; }
