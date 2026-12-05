@@ -3,7 +3,9 @@
 (function () {
   'use strict';
 
-  var IJ = { monthly: 199, annual: 2148 };  // per property; annual = 12 months less $240
+  // Per property. The card price is the listed price; paying by check or ACH takes the discount (owner, December 5, 2026).
+  // Card = check/ACH price x 1.029 + $0.30, rounded up to end in 4 or 9; a year = the month x 12 less 10%, rounded down to end in 8.
+  var IJ = { monthly: 209, annual: 2248, bankMonthly: 199, bankAnnual: 2148 };
   var PLANS = {
     standalone: { name: 'Income Journal', full: 'Income Journal (Standalone)' },
     bronze: { name: 'Bronze', full: 'Bronze (Essential)' },
@@ -30,12 +32,18 @@
     var card = document.querySelector('[data-plan-card="standalone"]');
     if (!card) return;
     card.querySelector('[data-amt]').textContent = money(annual ? IJ.annual : IJ.monthly);
-    card.querySelector('[data-per]').textContent = annual ? '/ year per property' : '/ month per property';
+    card.querySelector('[data-per]').textContent = annual ? '/ year per property, plus tax' : '/ month per property, plus tax';
+    var disc = card.querySelector('[data-disc]'), bank = annual ? IJ.bankAnnual : IJ.bankMonthly;
+    if (disc) {
+      disc.textContent = 'Check or ACH discount applied: ';
+      var b = document.createElement('b'); b.textContent = money(bank); disc.appendChild(b);
+      disc.appendChild(document.createTextNode(annual ? ' / year' : ' / month'));
+    }
     card.querySelector('[data-sub]').textContent = annual
       ? 'Saves ' + money(IJ.monthly * 12 - IJ.annual) + ' a year per property'
-      : 'or ' + money(IJ.annual) + ' a year when billed annually';
+      : 'or ' + money(IJ.annual) + ' a year when billed annually (' + money(IJ.bankAnnual) + ' by check or ACH)';
     card.querySelector('[data-total]').textContent = state.props > 1
-      ? plural(state.props) + ': ' + money((annual ? IJ.annual : IJ.monthly) * state.props) + (annual ? ' a year' : ' a month')
+      ? plural(state.props) + ': ' + money((annual ? IJ.annual : IJ.monthly) * state.props) + ' (' + money(bank * state.props) + ' by check or ACH)' + (annual ? ' a year' : ' a month')
       : '';
   }
 
