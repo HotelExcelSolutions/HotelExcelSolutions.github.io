@@ -5,7 +5,7 @@
 
   // Per property. The card price is the listed price; paying by check or ACH takes the discount (owner, December 5, 2026).
   // Card = check/ACH price x 1.029 + $0.30, rounded up to end in 4 or 9; a year = the month x 12 less 10%, rounded down to end in 8.
-  var IJ = { monthly: 309, annual: 3328, bankMonthly: 300, bankAnnual: 3238 };
+  var IJ = { monthly: 309, annual: 3328, bankMonthly: 299, bankAnnual: 3228 };
   var PLANS = {
     standalone: { name: 'Income Journal', full: 'Income Journal (Standalone)' },
     bronze: { name: 'Bronze', full: 'Bronze (Essential)' },
