@@ -405,3 +405,25 @@ dialog.quote::backdrop { background: rgba(10, 32, 56, .62); backdrop-filter: blu
   .brand img { height: 42px; }
   .nav a { padding: .45rem .4rem; font-size: .88rem; }
 }
+
+/* Privacy policy and terms */
+.legal { max-width: 74ch; margin: 0 auto; }
+.legal h2 { font-size: 1.3rem; margin: 2rem 0 .6rem; }
+.legal p, .legal li { line-height: 1.65; }
+.legal ul { padding-left: 1.25rem; margin: 0 0 1rem; list-style: disc; }
+.legal li { margin-bottom: .4rem; }
+.legal .effective { color: var(--muted); }
+.legal a { text-decoration: underline; }
+.table-scroll { overflow-x: auto; margin: 0 0 1rem; }
+.legal table { border-collapse: collapse; width: 100%; font-size: .95rem; }
+.legal th, .legal td { text-align: left; vertical-align: top; padding: .6rem .7rem; border-bottom: 1px solid var(--line); }
+.legal th { background: var(--bg); }
+.fine a { text-decoration: underline; }
+
+/* Founder */
+.founder { display: grid; grid-template-columns: 220px 1fr; gap: 2.5rem; align-items: center; max-width: 920px; margin: 0 auto; }
+.founder img { width: 220px; height: 220px; border-radius: 50%; object-fit: cover; box-shadow: 0 10px 30px rgba(15,43,72,.18); }
+.founder h2 { margin-bottom: .25rem; }
+.founder .role { font-weight: 600; color: var(--teal-d); margin-bottom: 1rem; }
+.founder p { line-height: 1.65; }
+@media (max-width: 700px) { .founder { grid-template-columns: 1fr; text-align: center; gap: 1.25rem; } .founder img { margin: 0 auto; width: 180px; height: 180px; } }
